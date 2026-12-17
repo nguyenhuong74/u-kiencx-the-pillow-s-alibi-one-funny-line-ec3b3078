@@ -5,11 +5,24 @@ Writes one funny line (127 characters, within the 160-character gate)
 to /output/entry.txt: the pillow defending itself for making its owner
 late. The line is fixed and hand-written, so every run produces
 byte-identical output.
+
+Craft notes on the line: the joke works as an alibi, not just a quip,
+so it stacks three beats in one sentence -- the grievance (a night of
+drool), the evidence (a pillowcase unwashed since March, specific
+enough to sound true), and the punchline (the pillow called in sick
+without ever leaving, so the owner slept in on top of it). Giving the
+pillow a workplace excuse ("one sick day") makes the oversleeping
+sound like a labour dispute rather than laziness, which is the twist
+the whole line hangs on.
 """
 
 import os
 
 OUTPUT_PATH = "/output/entry.txt"
+
+# The gate from the bounty rules: exactly one line, 1-160 characters.
+MIN_CHARS = 1
+MAX_CHARS = 160
 
 # The alibi itself, in the pillow's own aggrieved voice: a night of
 # drool, an unwashed pillowcase, and one sick day taken with the owner
@@ -21,9 +34,13 @@ LINE = (
 
 
 def validate(line: str) -> None:
-    """Enforce the gate: UTF-8 text, 1 to 160 characters, not only space."""
-    if not 1 <= len(line) <= 160:
-        raise ValueError(f"line must be 1-160 characters, got {len(line)}")
+    """Enforce the gate: one UTF-8 line, 1 to 160 chars, not only space."""
+    if not MIN_CHARS <= len(line) <= MAX_CHARS:
+        raise ValueError(
+            f"line must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(line)}"
+        )
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line with no line breaks")
     if not line.strip():
         raise ValueError("line must not be only whitespace")
     line.encode("utf-8")  # raises if not encodable
